@@ -27,7 +27,11 @@ fi
 # XML parser obsługuje przestrzenie nazw i dekoduje encje w adresach.
 sitemap_locations() {
   local xml
-  xml=$(curl -fsSL --max-time 15 "$1") || return 1
+  # Najpierw przez lokalny nginx na VPS (Cloudflare odrzuca curl z serwera kodem 403), potem publicznie.
+  local u="$1" h
+  h=$(printf '%s' "$u" | sed -E 's#^https?://([^/]+).*#\1#')
+  xml=$(curl -fsSL --max-time 15 --resolve "$h:443:127.0.0.1" "$u" 2>/dev/null) \
+    || xml=$(curl -fsSL --max-time 15 -A 'Mozilla/5.0 (compatible; IndexNowSubmitter/1.0)' "$u") || return 1
   python3 -c '
 import sys
 from xml.etree import ElementTree
