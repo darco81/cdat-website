@@ -147,3 +147,10 @@ jobs:
             curl -fsS -X POST -H "Content-Type: application/json" \
               -d "${PAYLOAD}" "${WEBHOOK_URL}" >/dev/null
           fi
+
+      - name: IndexNow
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: |
+          sleep 20
+          scripts/indexnow.sh cdat.sdet.it public
